@@ -35,5 +35,12 @@ void main() {
   #endif
 
   vec3 n = normalize(cross(dFdx(v_position), dFdy(v_position)));
-  gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
-}
+  vec2 uv = v_texcoord0;
+  bool overlay =
+  (uv.y < 0.25 && uv.x >= 0.5) ||                     // hat
+  (uv.y >= 0.5 && uv.y < 0.75 && uv.x < 0.875) ||     // right pants, jacket, right sleeve
+  (uv.y >= 0.75 && (uv.x < 0.25 || uv.x >= 0.75));    // left pants, left sleeve
+
+  vec3 col = n * 0.5 + 0.5;
+  if (overlay) col = mix(col, vec3(1.0, 1.0, 1.0), 0.5);
+  gl_FragColor = vec4(col, 1.0);
