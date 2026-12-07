@@ -36,6 +36,8 @@ void main() {
   #else
     worldPosition = mul(World, vec4(a_position, 1.0)).xyz;
   #endif
+  
+  v_position = worldPosition;
 
   vec4 position = jitterVertexPosition(worldPosition);
 
