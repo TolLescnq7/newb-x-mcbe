@@ -1,8 +1,7 @@
-$input v_color0, v_fog, v_light, v_texcoord0, v_edgemap
+$input v_texcoord0, v_position
 
 #include <bgfx_shader.sh>
 #include <MinecraftRenderer.Materials/ActorUtil.dragonh>
-#include <newb/main.sh>
 
 uniform vec4 ColorBased;
 uniform vec4 ChangeColor;
@@ -22,7 +21,7 @@ void main() {
     gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
     return;
   #elif defined(DEPTH_ONLY_OPAQUE)
-    gl_FragColor = vec4(mix(vec3_splat(1.0), v_fog.rgb, v_fog.a), 1.0);
+    gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
     return;
   #endif
 
@@ -35,41 +34,6 @@ void main() {
     }
   #endif
 
-  #ifdef CHANGE_COLOR_MULTI
-    albedo = applyMultiColorChange(albedo, ChangeColor.rgb, MultiplicativeTintColor.rgb);
-  #elif defined(CHANGE_COLOR)
-    albedo = applyColorChange(albedo, ChangeColor, albedo.a);
-    albedo.a *= ChangeColor.a;
-  #endif
-
-  #ifdef ALPHA_TEST
-    albedo.a = max(UseAlphaRewrite.r, albedo.a);
-  #endif
-
-  albedo.rgb *= mix(vec3(1.0, 1.0, 1.0), v_color0.rgb, ColorBased.x);
-
-  albedo = applyOverlayColor(albedo, OverlayColor);
-
-  albedo *= albedo;
-
-  vec4 light = v_light;
-  #if defined(EMISSIVE) || defined(EMISSIVE_ONLY)
-    light.rgb = max(light.rgb, 2.0*NL_GLOW_TEX*(1.0-albedo.a)); // glow effect
-  #endif
-
-  albedo = applyLighting(albedo, light);
-
-  #ifdef TRANSPARENT
-    albedo = applyHudOpacity(albedo, HudOpacity.x);
-  #endif
-
-  #ifdef NL_ENTITY_EDGE_HIGHLIGHT
-    albedo.rgb *= nlEntityEdgeHighlight(v_edgemap);
-  #endif
-
-  albedo.rgb = mix(albedo.rgb, v_fog.rgb, v_fog.a);
-
-  albedo.rgb = colorCorrection(albedo.rgb);
-
-  gl_FragColor = albedo;
+  vec3 n = normalize(cross(dFdx(v_position), dFdy(v_position)));
+  gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
 }
